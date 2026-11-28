@@ -64,19 +64,14 @@ public class ProductDAO {
         return products;
     }
 
-    public void delete(Integer id) throws  SQLException{
+    public int delete(Integer id) throws  SQLException{
 
         String sql = "DELETE FROM produto WHERE id = ?";
        try(Connection conn = DB.getConexao();
            PreparedStatement smts = conn.prepareStatement(sql)) {
             smts.setInt(1, id);
             int linhaAfetado = smts.executeUpdate();
-            if (linhaAfetado == 0) {
-                System.out.println("Nenhuma  linha foi afetada!");
-            }
-            else {
-                System.out.println("O produto foi excluído!");
-            }
+            return linhaAfetado;
         }
     }
     public  int update(Integer id, String codigo, String nome, double preco, int estoque, int categoria_id) throws SQLException{

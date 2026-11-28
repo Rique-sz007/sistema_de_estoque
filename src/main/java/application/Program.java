@@ -30,7 +30,21 @@ public class Program {
             System.out.println();
         }*/
 
-        Category categoria = new Category(999, "categoria teste");
+        try {
+            int resultado = productService.excluirProduto(6966);
+
+            if (resultado > 0) {
+                System.out.println("Produto excluído com sucesso!");
+            } else {
+                System.out.println("Nenhum produto encontrado com esse ID.");
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Erro ao excluir produto: " + e.getMessage());
+        }
+
+
+        /*Category categoria = new Category(999, "categoria teste");
         Product product = new Product(
                 6, "P001", "Mouse Gamer RGB", 150.00, 20, categoria
         );

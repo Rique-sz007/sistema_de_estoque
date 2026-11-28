@@ -59,8 +59,9 @@ public class ProductService {
                 throw e;
             }
         }
-
-
+    }
+      public int excluirProduto (Integer id) throws SQLException {
+             return productDAO.delete(id);
     }
 
 
