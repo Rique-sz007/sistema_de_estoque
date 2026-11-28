@@ -21,15 +21,38 @@ public class Program {
         ProductService productService = new ProductService(DAO);
         List<Product> products = productService.listarProduto();
 
-        for (Product product : products) {
+       /* for (Product product : products) {
             System.out.println("Codígo: " +product.getCodigo());
             System.out.println("Nome: " +product.getNome());
             System.out.println("Preço: " +product.getPreco());
             System.out.println("Estoque: " +product.getEstoque());
             System.out.println("Categoria: " +product.getCategoria().getNome());
             System.out.println();
-        }
+        }*/
 
+        Category categoria = new Category(999, "categoria teste");
+        Product product = new Product(
+                6, "P001", "Mouse Gamer RGB", 150.00, 20, categoria
+        );
+
+        try {
+            int resultado = productService.atualizarProduto(product);
+
+            if (resultado > 0) {
+                System.out.println("Produto atualizado com sucesso!");
+            } else {
+                System.out.println("Nenhum produto encontrado com esse ID.");
+            }
+
+        } catch (ProductAlreadyExistsException e) {
+            System.out.println(e.getMessage());
+
+        } catch (CategoryNotFoundException e) {
+            System.out.println(e.getMessage());
+
+        } catch (SQLException e) {
+            System.out.println("Erro ao atualizar produto: " + e.getMessage());
+        }
 
 
 

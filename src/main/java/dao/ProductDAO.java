@@ -79,7 +79,7 @@ public class ProductDAO {
             }
         }
     }
-    public  void update(Integer id, String codigo, String nome, double preco, int estoque, int categoria_id) throws SQLException{
+    public  int update(Integer id, String codigo, String nome, double preco, int estoque, int categoria_id) throws SQLException{
         String sql = "UPDATE produto SET codigo = ?, nome = ?, preco = ?, estoque = ?, categoria_id = ? WHERE id = ?";
        try (Connection connection = DB.getConexao();
             PreparedStatement statement = connection.prepareStatement(sql);) {
@@ -90,11 +90,7 @@ public class ProductDAO {
            statement.setInt(5,categoria_id);
            statement.setInt(6, id);
            int linhaAfetada = statement.executeUpdate();
-           if (linhaAfetada == 0) {
-               System.out.println("Nenhum produto foi encontrado.");
-           }
-           else { System.out.println("Produto atualizado com sucesso!");}
-
+           return linhaAfetada;
        }
     }
 
