@@ -21,6 +21,7 @@ public class Program {
         ProductService productService = new ProductService(DAO);
         List<Product> products = productService.listarProduto();
 
+
        /* for (Product product : products) {
             System.out.println("Codígo: " +product.getCodigo());
             System.out.println("Nome: " +product.getNome());
@@ -30,7 +31,7 @@ public class Program {
             System.out.println();
         }*/
 
-        try {
+       /* try {
             int resultado = productService.excluirProduto(6966);
 
             if (resultado > 0) {
