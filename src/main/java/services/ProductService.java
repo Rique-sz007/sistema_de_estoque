@@ -4,6 +4,7 @@ import dao.ProductDAO;
 import entities.Product;
 import exceptions.CategoryNotFoundException;
 import exceptions.ProductAlreadyExistsException;
+import exceptions.ProductHasMovementsException;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -61,13 +62,24 @@ public class ProductService {
         }
     }
       public int excluirProduto (Integer id) throws SQLException {
-             return productDAO.delete(id);
+          try {
+              return productDAO.delete(id);
+          }
+          catch (SQLException e ) {
+              if (e.getErrorCode() == 1451) {
+                  throw  new ProductHasMovementsException("O produto não pode ser excluído porque possui movimentações registradas.");
+              }
+              else {
+                  throw e;
+              }
+          }
+
     }
 
 
 
 
-    }
+}
 
 
 

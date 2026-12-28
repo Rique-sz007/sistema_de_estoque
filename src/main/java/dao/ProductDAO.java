@@ -4,6 +4,9 @@ package dao;
 import database.DB;
 import entities.Product;
 import entities.Category;
+import exceptions.CategoryNotFoundException;
+import exceptions.ProductAlreadyExistsException;
+import exceptions.ProductHasMovementsException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -72,7 +75,10 @@ public class ProductDAO {
             smts.setInt(1, id);
             int linhaAfetado = smts.executeUpdate();
             return linhaAfetado;
-        }
+       }
+       catch (SQLException e) {
+           throw e;
+       }
     }
     public  int update(Integer id, String codigo, String nome, double preco, int estoque, int categoria_id) throws SQLException{
         String sql = "UPDATE produto SET codigo = ?, nome = ?, preco = ?, estoque = ?, categoria_id = ? WHERE id = ?";

@@ -1,112 +1,111 @@
-package application;
-import dao.ProductDAO;
-import database.DB;
-import entities.Category;
-import  dao.CategoryDAO;
-import entities.Product;
-import exceptions.CategoryNotFoundException;
-import services.ProductService;
-import exceptions.ProductAlreadyExistsException;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.sql.Connection;
-import java.util.ArrayList;
-import java.util.List;
 
+package application;
+
+import database.DB;
+import dao.StockMovementDAO;
+import entities.Category;
+import entities.MovementType;
+import entities.Product;
+import entities.StockMovement;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
 public class Program {
-    public static void main(String[] args) throws SQLException {
-        ProductDAO DAO = new ProductDAO();
-        CategoryDAO dao = new CategoryDAO();
-        ProductService productService = new ProductService(DAO);
-        List<Product> products = productService.listarProduto();
 
+    public static void main(String[] args) {
 
-       /* for (Product product : products) {
-            System.out.println("Codígo: " +product.getCodigo());
-            System.out.println("Nome: " +product.getNome());
-            System.out.println("Preço: " +product.getPreco());
-            System.out.println("Estoque: " +product.getEstoque());
-            System.out.println("Categoria: " +product.getCategoria().getNome());
-            System.out.println();
-        }*/
-
-       /* try {
-            int resultado = productService.excluirProduto(6966);
-
-            if (resultado > 0) {
-                System.out.println("Produto excluído com sucesso!");
-            } else {
-                System.out.println("Nenhum produto encontrado com esse ID.");
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Erro ao excluir produto: " + e.getMessage());
-        }
-
-
-        /*Category categoria = new Category(999, "categoria teste");
-        Product product = new Product(
-                6, "P001", "Mouse Gamer RGB", 150.00, 20, categoria
-        );
+        int produtoId = 7;
 
         try {
-            int resultado = productService.atualizarProduto(product);
+            // Consulta o estoque antes do teste
+            int estoqueAntes;
 
-            if (resultado > 0) {
-                System.out.println("Produto atualizado com sucesso!");
-            } else {
-                System.out.println("Nenhum produto encontrado com esse ID.");
+            try (Connection connection = DB.getConexao()) {
+                String sql = "SELECT estoque FROM produto WHERE id = ?";
+
+                try (PreparedStatement pst = connection.prepareStatement(sql)) {
+                    pst.setInt(1, produtoId);
+
+                    try (ResultSet rs = pst.executeQuery()) {
+                        if (!rs.next()) {
+                            throw new SQLException("Produto não encontrado!");
+                        }
+
+                        estoqueAntes = rs.getInt("estoque");
+                    }
+                }
             }
 
-        } catch (ProductAlreadyExistsException e) {
-            System.out.println(e.getMessage());
+            System.out.println("Estoque antes: " + estoqueAntes);
 
-        } catch (CategoryNotFoundException e) {
-            System.out.println(e.getMessage());
+            // Cria uma movimentação normal
+            Product produto = new Product(
+                    produtoId,
+                    "TESTE",
+                    "Produto de teste",
+                    100.0,
+                    estoqueAntes,
+                    new Category(1, "Acessórios")
+            );
+
+            StockMovement movement = new StockMovement(
+                    produto,
+                    MovementType.ENTRADA,
+                    5
+            );
+
+            // Provoca uma falha no INSERT do histórico
+            try (Connection connection = DB.getConexao()) {
+
+                String sql = """
+                    ALTER TABLE movimentacao_estoque
+                    MODIFY tipo VARCHAR(30)
+                    NOT NULL
+                    CHECK (tipo IN ('ENTRADA', 'SAIDA'))
+                    """;
+
+                try (PreparedStatement pst = connection.prepareStatement(sql)) {
+                    pst.executeUpdate();
+                }
+            }
+
+            // Tenta registrar a movimentação
+            try {
+                new StockMovementDAO().registrarMovimentacao(movement);
+                System.out.println("Movimentação registrada!");
+
+            } catch (SQLException e) {
+                System.out.println("Falha esperada: " + e.getMessage());
+            }
+
+            // Consulta o estoque depois do teste
+            try (Connection connection = DB.getConexao()) {
+                String sql = "SELECT estoque FROM produto WHERE id = ?";
+
+                try (PreparedStatement pst = connection.prepareStatement(sql)) {
+                    pst.setInt(1, produtoId);
+
+                    try (ResultSet rs = pst.executeQuery()) {
+                        if (rs.next()) {
+                            int estoqueDepois = rs.getInt("estoque");
+
+                            System.out.println("Estoque depois: " + estoqueDepois);
+
+                            if (estoqueAntes == estoqueDepois) {
+                                System.out.println("TESTE APROVADO: rollback funcionou!");
+                            } else {
+                                System.out.println("TESTE FALHOU: estoque foi alterado!");
+                            }
+                        }
+                    }
+                }
+            }
 
         } catch (SQLException e) {
-            System.out.println("Erro ao atualizar produto: " + e.getMessage());
+            System.out.println("Erro: " + e.getMessage());
         }
-
-
-
-
-
-
-
-       /* try {
-            Category categoria = new Category(999, "Acessório");
-            Product produto = new Product(null, "teste04", "produto de teste 4", 80.00, 5, categoria);
-            productService.cadastrarProduto(produto);
-            System.out.println("Produto cadastrado com sucesso!!");
-        }
-        catch (ProductAlreadyExistsException e) {
-            System.out.println(e.getMessage());
-        }
-        catch (CategoryNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        catch (SQLException e) {
-            System.out.println("Ocorreu um erro ao cadastrar produto." + e.getMessage());
-            System.out.println("Detalhes técnicos: " + e.getMessage());
-        }
-        //dao.delete(999);
-
-        /*dao.update(2, "POO2", "Mouse", 75.00, 15, 3);
-
-         List<Product> products = dao.products();
-        for (Product pdc  : products) {
-            System.out.println("Código: " + pdc.getCodigo());
-            System.out.println("Nome: " + pdc.getNome());
-            System.out.println("Preço: " + pdc.getPreco());
-            System.out.println("Estoque: " + pdc.getEstoque());
-            System.out.println("Category: " + pdc.getCategoria().getNome());
-            System.out.println();
-        }*/
-
-
-
-
     }
 }
